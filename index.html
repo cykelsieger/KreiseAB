@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kreisumfang & Kreisfläche – Arbeitsblatt</title>
+<style>
+  :root{
+    --blue:#2563eb; --green:#16a34a; --red:#dc2626; --bg:#f8fafc;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:'Segoe UI', Arial, sans-serif; margin:0; padding:0;
+    background:var(--bg); color:#1e293b; line-height:1.5;
+  }
+  header{
+    background:var(--blue); color:white; padding:20px; text-align:center;
+  }
+  header h1{margin:0 0 5px 0; font-size:1.5em;}
+  header p{margin:0; opacity:0.9; font-size:0.95em;}
+  main{max-width:720px; margin:0 auto; padding:20px;}
+  section{
+    background:white; border-radius:12px; padding:20px; margin-bottom:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.08);
+  }
+  section.locked{display:none;}
+  h2{color:var(--blue); border-bottom:2px solid #e2e8f0; padding-bottom:8px;}
+  .formelbox{
+    background:#eff6ff; border-left:4px solid var(--blue); padding:12px 16px;
+    margin:12px 0; font-size:1.2em; font-weight:bold; text-align:center;
+  }
+  .frage{margin:18px 0; padding:12px; background:#f8fafc; border-radius:8px;}
+  .frage label{display:block; margin:6px 0;}
+  input[type="number"]{
+    padding:8px; border:1px solid #cbd5e1; border-radius:6px; width:120px; font-size:1em;
+  }
+  button{
+    background:var(--blue); color:white; border:none; padding:10px 18px;
+    border-radius:8px; cursor:pointer; font-size:1em; margin:6px 6px 6px 0;
+  }
+  button:hover{opacity:0.9;}
+  button.secondary{background:#64748b;}
+  .feedback{font-weight:bold; margin-left:10px;}
+  .richtig{color:var(--green);}
+  .falsch{color:var(--red);}
+  .ergebnisbox{
+    margin-top:14px; padding:14px; border-radius:8px; font-weight:bold;
+  }
+  .erfolg{background:#dcfce7; color:#166534;}
+  .fehler{background:#fee2e2; color:#991b1b;}
+  svg{background:#f1f5f9; border-radius:10px; display:block; margin:10px auto;}
+  .sector path{stroke:white; stroke-width:1.5;}
+  .sector.even path{fill:#60a5fa;}
+  .sector.odd path{fill:#fbbf24;}
+  .controls{text-align:center; margin:10px 0;}
+  select{padding:6px; border-radius:6px; font-size:1em;}
+  #guideLines line{stroke:#1e293b; stroke-dasharray:6,4; stroke-width:2;}
+  #guideLines text{font-size:16px; fill:#1e293b; font-weight:bold;}
+  .codebox{
+    text-align:center; font-size:2em; font-weight:bold; letter-spacing:2px;
+    background:#1e293b; color:#22d3ee; padding:20px; border-radius:10px; margin:14px 0;
+  }
+  .step{display:inline-block; width:26px; height:26px; border-radius:50%; background:#cbd5e1; color:white; text-align:center; line-height:26px; margin-right:6px; font-size:0.85em;}
+  .step.active{background:var(--blue);}
+  #fortschritt{margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Vom Umfang zur Fläche: Entdecke die Formeln des Kreises</h1>
+  <p>Mathematik · Klasse 9 · Dauer: ca. 45 Minuten</p>
+</header>
+
+<main>
+
+<section id="start">
+  <h2>Bevor es losgeht</h2>
+  <p>Trage deinen Namen oder dein Kürzel ein (du brauchst das am Ende für deinen Fortschritts-Code):</p>
+  <input type="text" id="schuelerName" placeholder="Name / Kürzel" style="width:100%; max-width:300px;">
+  <div id="fortschritt" style="margin-top:14px;">
+    <span class="step active" id="s1">1</span>
+    <span class="step" id="s2">2</span>
+    <span class="step" id="s3">3</span>
+    <span class="step" id="s4">4</span>
+    <span style="margin-left:8px; font-size:0.9em; color:#64748b;">Einstieg – Umfang-Übung – Flächen-Herleitung – Flächen-Übung</span>
+  </div>
+</section>
+
+<!-- ABSCHNITT 1: KREISUMFANG -->
+<section id="einstieg">
+  <h2>1. Vom Verhältnis zur Formel: der Kreisumfang</h2>
+  <p>Ihr wisst bereits: Bei jedem Kreis gilt für das Verhältnis von Umfang <em>U</em> zu Durchmesser <em>d</em>:</p>
+  <div class="formelbox">U : d ≈ 3,14</div>
+  <p>Stellt man diese Beziehung nach <em>U</em> um, erhält man die <strong>Kreisumfangsformel</strong>. Probiere es direkt aus – ändere den Durchmesser und beobachte den Umfang:</p>
+  <div class="controls">
+    <label>Durchmesser d = <input type="range" id="dSlider" min="1" max="20" value="10" oninput="updateUmfangDemo()"> <span id="dWert">10</span> cm</label>
+    <p>Umfang U = 3,14 · d = <strong><span id="uWert">31.4</span> cm</strong></p>
+  </div>
+  <div class="formelbox">U = π · d   =   U = 2 · π · r</div>
+  <p>(da d = 2·r). Für π verwenden wir im Folgenden den Näherungswert <strong>3,14</strong>.</p>
+</section>
+
+<section id="aufgabenUmfang">
+  <h2>2. Übung: Kreisumfang berechnen</h2>
+  <p>Bearbeite alle vier Aufgaben. Du benötigst mindestens <strong>75 % (3 von 4)</strong> richtige Antworten, um weiterzukommen.</p>
+
+  <div class="frage">
+    <strong>Aufgabe 1:</strong> Ein Kreis hat den Radius r = 5 cm. Berechne den Umfang.
+    <br><input type="number" step="0.1" id="u1"> cm <span class="feedback" id="u1fb"></span>
+  </div>
+
+  <div class="frage">
+    <strong>Aufgabe 2:</strong> Ein Kreis hat den Durchmesser d = 12 cm. Berechne den Umfang.
+    <br><input type="number" step="0.1" id="u2"> cm <span class="feedback" id="u2fb"></span>
+  </div>
+
+  <div class="frage">
+    <strong>Aufgabe 3:</strong> Ein Kreis hat den Umfang U = 62,8 cm. Berechne den Durchmesser.
+    <br><input type="number" step="0.1" id="u3"> cm <span class="feedback" id="u3fb"></span>
+  </div>
+
+  <div class="frage">
+    <strong>Aufgabe 4:</strong> Welche Formel ist richtig?
+    <label><input type="radio" name="u4" value="a"> U = π · r²</label>
+    <label><input type="radio" name="u4" value="b"> U = 2 · π · r</label>
+    <label><input type="radio" name="u4" value="c"> U = π · r / 2</label>
+    <label><input type="radio" name="u4" value="d"> U = 4 · r</label>
+    <span class="feedback" id="u4fb"></span>
+  </div>
+
+  <button onclick="evaluateUmfang()">Auswerten</button>
+  <button class="secondary" onclick="resetUmfang()">Zurücksetzen</button>
+  <div id="umfangErgebnis" class="ergebnisbox" style="display:none;"></div>
+</section>
+
+<!-- ABSCHNITT 2: FLÄCHEN-HERLEITUNG (ANIMATION) -->
+<section id="flaecheAnimation" class="locked">
+  <h2>3. Entdecke die Kreisflächenformel</h2>
+  <p>Stell dir vor, du zerschneidest einen Kreis mit Radius r in gleich große „Tortenstücke" und setzt sie abwechselnd gegeneinander. Wähle die Anzahl der Teilstücke und wandle die Form um:</p>
+
+  <div class="controls">
+    Anzahl Teilstücke:
+    <select id="nSelect" onchange="buildSectors(parseInt(this.value))">
+      <option value="8">8</option>
+      <option value="16">16</option>
+      <option value="32">32</option>
+      <option value="64">64</option>
+    </select>
+    <button onclick="toggleArrange()" id="arrangeBtn">In Reihe anordnen</button>
+  </div>
+
+  <svg id="kreisSvg" viewBox="0 0 400 320" width="100%" height="320">
+    <g id="sectorsGroup"></g>
+    <g id="guideLines" style="opacity:0"></g>
+  </svg>
+
+  <p id="animErklaerung" style="display:none;">
+    Je mehr Teilstücke du wählst, desto mehr gleicht die entstandene Form einem <strong>Rechteck</strong>:
+    die Breite entspricht ungefähr dem <strong>halben Umfang (π · r)</strong>, die Höhe entspricht dem <strong>Radius r</strong>.
+    Daraus folgt:
+  </p>
+  <div class="formelbox" id="flaechenFormel" style="display:none;">A = π · r · r = π · r²</div>
+
+  <button onclick="unlockFlaecheAufgaben()" id="weiterZuAufgaben" style="display:none;">Weiter zu den Aufgaben</button>
+</section>
+
+<!-- ABSCHNITT 3: ÜBUNG FLÄCHE -->
+<section id="aufgabenFlaeche" class="locked">
+  <h2>4. Übung: Kreisfläche berechnen</h2>
+  <p>Auch hier gilt: mindestens <strong>75 % (3 von 4)</strong> richtig, um zum Abschluss zu gelangen.</p>
+
+  <div class="frage">
+    <strong>Aufgabe 1:</strong> Ein Kreis hat den Radius r = 4 cm. Berechne die Fläche.
+    <br><input type="number" step="0.1" id="f1"> cm² <span class="feedback" id="f1fb"></span>
+  </div>
+
+  <div class="frage">
+    <strong>Aufgabe 2:</strong> Ein Kreis hat den Durchmesser d = 10 cm. Berechne die Fläche.
+    <br><input type="number" step="0.1" id="f2"> cm² <span class="feedback" id="f2fb"></span>
+  </div>
+
+  <div class="frage">
+    <strong>Aufgabe 3:</strong> Ein Kreis hat die Fläche A = 28,26 cm². Berechne den Radius.
+    <br><input type="number" step="0.1" id="f3"> cm <span class="feedback" id="f3fb"></span>
+  </div>
+
+  <div class="frage">
+    <strong>Aufgabe 4:</strong> Welche Formel ist richtig?
+    <label><input type="radio" name="f4" value="a"> A = 2 · π · r</label>
+    <label><input type="radio" name="f4" value="b"> A = π · r²</label>
+    <label><input type="radio" name="f4" value="c"> A = π · d</label>
+    <label><input type="radio" name="f4" value="d"> A = r² / π</label>
+    <span class="feedback" id="f4fb"></span>
+  </div>
+
+  <button onclick="evaluateFlaeche()">Auswerten</button>
+  <button class="secondary" onclick="resetFlaeche()">Zurücksetzen</button>
+  <div id="flaecheErgebnis" class="ergebnisbox" style="display:none;"></div>
+</section>
+
+<!-- ABSCHLUSS -->
+<section id="abschluss" class="locked">
+  <h2>Geschafft! 🎉</h2>
+  <p>Du hast beide Teile erfolgreich bearbeitet. Hier ist dein persönlicher Fortschritts-Code. Notiere ihn zusammen mit deinem Namen und zeige ihn deiner Lehrkraft:</p>
+  <div class="codebox" id="codeDisplay">-----</div>
+  <p style="text-align:center; color:#64748b;">Name: <span id="nameAnzeige">-</span></p>
+</section>
+
+</main>
+
+<script>
+let state = { p1: 0, p2: 0, stufe: 0 };
+let currentN = 8;
+let isArranged = false;
+
+function updateUmfangDemo(){
+  const d = parseFloat(document.getElementById('dSlider').value);
+  document.getElementById('dWert').textContent = d;
+  document.getElementById('uWert').textContent = (3.14*d).toFixed(1);
+}
+updateUmfangDemo();
+
+function mark(id, ok){
+  const el = document.getElementById(id);
+  el.textContent = ok ? '✓ richtig' : '✗ falsch';
+  el.className = 'feedback ' + (ok ? 'richtig' : 'falsch');
+}
+
+function evaluateUmfang(){
+  let correct = 0;
+  const v1 = parseFloat(document.getElementById('u1').value);
+  if(!isNaN(v1) && Math.abs(v1-31.4)<=0.5){correct++; mark('u1fb',true);} else mark('u1fb',false);
+
+  const v2 = parseFloat(document.getElementById('u2').value);
+  if(!isNaN(v2) && Math.abs(v2-37.68)<=0.5){correct++; mark('u2fb',true);} else mark('u2fb',false);
+
+  const v3 = parseFloat(document.getElementById('u3').value);
+  if(!isNaN(v3) && Math.abs(v3-20)<=0.5){correct++; mark('u3fb',true);} else mark('u3fb',false);
+
+  const r4 = document.querySelector('input[name="u4"]:checked');
+  if(r4 && r4.value==='b'){correct++; mark('u4fb',true);} else mark('u4fb',false);
+
+  state.p1 = correct;
+  const percent = correct/4*100;
+  const box = document.getElementById('umfangErgebnis');
+  box.style.display = 'block';
+  box.textContent = `Du hast ${correct} von 4 Aufgaben richtig (${percent}%).`;
+
+  if(percent >= 75){
+    state.stufe = Math.max(state.stufe, 1);
+    box.className = 'ergebnisbox erfolg';
+    box.textContent += ' Super, weiter geht's!';
+    document.getElementById('flaecheAnimation').classList.remove('locked');
+    document.getElementById('s2').classList.add('active');
+    setTimeout(()=>document.getElementById('flaecheAnimation').scrollIntoView({behavior:'smooth'}), 300);
+  } else {
+    box.className = 'ergebnisbox fehler';
+    box.textContent += ' Schau dir die Aufgaben nochmal an und versuche es erneut.';
+  }
+  updateCode();
+}
+
+function resetUmfang(){
+  ['u1','u2','u3'].forEach(id=>document.getElementById(id).value='');
+  document.querySelectorAll('input[name="u4"]').forEach(r=>r.checked=false);
+  ['u1fb','u2fb','u3fb','u4fb'].forEach(id=>document.getElementById(id).textContent='');
+  document.getElementById('umfangErgebnis').style.display='none';
+}
+
+function evaluateFlaeche(){
+  let correct = 0;
+  const v1 = parseFloat(document.getElementById('f1').value);
+  if(!isNaN(v1) && Math.abs(v1-50.24)<=1){correct++; mark('f1fb',true);} else mark('f1fb',false);
+
+  const v2 = parseFloat(document.getElementById('f2').value);
+  if(!isNaN(v2) && Math.abs(v2-78.5)<=1){correct++; mark('f2fb',true);} else mark('f2fb',false);
+
+  const v3 = parseFloat(document.getElementById('f3').value);
+  if(!isNaN(v3) && Math.abs(v3-3)<=0.3){correct++; mark('f3fb',true);} else mark('f3fb',false);
+
+  const r4 = document.querySelector('input[name="f4"]:checked');
+  if(r4 && r4.value==='b'){correct++; mark('f4fb',true);} else mark('f4fb',false);
+
+  state.p2 = correct;
+  const percent = correct/4*100;
+  const box = document.getElementById('flaecheErgebnis');
+  box.style.display = 'block';
+  box.textContent = `Du hast ${correct} von 4 Aufgaben richtig (${percent}%).`;
+
+  if(percent >= 75){
+    state.stufe = 2;
+    box.className = 'ergebnisbox erfolg';
+    box.textContent += ' Herzlichen Glückwunsch, du bist fertig!';
+    document.getElementById('abschluss').classList.remove('locked');
+    document.getElementById('s4').classList.add('active');
+    document.getElementById('nameAnzeige').textContent = document.getElementById('schuelerName').value || '(kein Name eingetragen)';
+    setTimeout(()=>document.getElementById('abschluss').scrollIntoView({behavior:'smooth'}), 300);
+  } else {
+    box.className = 'ergebnisbox fehler';
+    box.textContent += ' Schau dir die Herleitung nochmal an und versuche es erneut.';
+  }
+  updateCode();
+}
+
+function resetFlaeche(){
+  ['f1','f2','f3'].forEach(id=>document.getElementById(id).value='');
+  document.querySelectorAll('input[name="f4"]').forEach(r=>r.checked=false);
+  ['f1fb','f2fb','f3fb','f4fb'].forEach(id=>document.getElementById(id).textContent='');
+  document.getElementById('flaecheErgebnis').style.display='none';
+}
+
+function updateCode(){
+  const raw = state.stufe*100 + state.p1*10 + state.p2;
+  const code = raw*13 + 457;
+  const digitsum = String(code).split('').reduce((a,d)=>a+Number(d),0);
+  const check = digitsum % 10;
+  const final = code*10 + check;
+  const el = document.getElementById('codeDisplay');
+  if(el) el.textContent = final;
+}
+
+// ---- SVG Animation: Kreis -> Parallelogramm ----
+const cx=200, cy=140, R=110;
+
+function computeLayout(n){
+  const halfAngle = Math.PI/n;
+  const baseWidth = 2*R*Math.sin(halfAngle);
+  const h = R*Math.cos(halfAngle);
+  const numColumns = n/2;
+  const totalWidth = numColumns*baseWidth;
+  const startX = cx - totalWidth/2 + baseWidth/2;
+  const yTop = cy - h/2;
+  const yBottom = cy + h/2;
+  return {halfAngle, baseWidth, h, numColumns, totalWidth, startX, yTop, yBottom};
+}
+
+function buildSectors(n){
+  currentN = n;
+  isArranged = false;
+  document.getElementById('arrangeBtn').textContent = 'In Reihe anordnen';
+  document.getElementById('guideLines').style.opacity = 0;
+  document.getElementById('animErklaerung').style.display = 'none';
+  document.getElementById('flaechenFormel').style.display = 'none';
+  document.getElementById('weiterZuAufgaben').style.display = 'none';
+
+  const layout = computeLayout(n);
+  const halfAngle = layout.halfAngle;
+  const p1x = -R*Math.sin(halfAngle), p1y = R*Math.cos(halfAngle);
+  const p2x = R*Math.sin(halfAngle), p2y = R*Math.cos(halfAngle);
+  const pathD = `M 0 0 L ${p1x.toFixed(2)} ${p1y.toFixed(2)} A ${R} ${R} 0 0 1 ${p2x.toFixed(2)} ${p2y.toFixed(2)} Z`;
+
+  const group = document.getElementById('sectorsGroup');
+  group.innerHTML = '';
+  for(let i=0;i<n;i++){
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class', 'sector ' + (i%2===0 ? 'even':'odd'));
+    g.style.transition = 'transform 1s ease';
+    const thetaDeg = i*(360/n);
+    g.setAttribute('transform', `translate(${cx},${cy}) rotate(${thetaDeg})`);
+    g.dataset.index = i;
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', pathD);
+    g.appendChild(path);
+    group.appendChild(g);
+  }
+}
+
+function toggleArrange(){
+  const layout = computeLayout(currentN);
+  const sectors = document.querySelectorAll('.sector');
+  isArranged = !isArranged;
+  document.getElementById('arrangeBtn').textContent = isArranged ? 'Zurück zum Kreis' : 'In Reihe anordnen';
+
+  sectors.forEach(g=>{
+    const i = parseInt(g.dataset.index);
+    if(isArranged){
+      const col = Math.floor(i/2);
+      const x = layout.startX + col*layout.baseWidth;
+      if(i%2===0){
+        g.setAttribute('transform', `translate(${x},${layout.yTop}) rotate(0)`);
+      } else {
+        g.setAttribute('transform', `translate(${x},${layout.yBottom}) rotate(180)`);
+      }
+    } else {
+      const thetaDeg = i*(360/currentN);
+      g.setAttribute('transform', `translate(${cx},${cy}) rotate(${thetaDeg})`);
+    }
+  });
+
+  if(isArranged){
+    setTimeout(()=>{
+      drawGuides(layout);
+      document.getElementById('animErklaerung').style.display = 'block';
+      document.getElementById('flaechenFormel').style.display = 'block';
+      document.getElementById('weiterZuAufgaben').style.display = 'inline-block';
+    }, 1050);
+  } else {
+    document.getElementById('guideLines').style.opacity = 0;
+    document.getElementById('animErklaerung').style.display = 'none';
+    document.getElementById('flaechenFormel').style.display = 'none';
+  }
+}
+
+function drawGuides(layout){
+  const rReal = 5; // angenommener Radius in cm für die Beispielrechnung
+  const breiteCm = (3.14*rReal).toFixed(1);
+  const guides = document.getElementById('guideLines');
+  guides.innerHTML = '';
+  const yLine = layout.yTop - 15;
+  const x1 = cx - layout.totalWidth/2, x2 = cx + layout.totalWidth/2;
+
+  const lineH = document.createElementNS('http://www.w3.org/2000/svg','line');
+  lineH.setAttribute('x1',x1); lineH.setAttribute('y1',yLine);
+  lineH.setAttribute('x2',x2); lineH.setAttribute('y2',yLine);
+  guides.appendChild(lineH);
+
+  const textH = document.createElementNS('http://www.w3.org/2000/svg','text');
+  textH.setAttribute('x', cx); textH.setAttribute('y', yLine-8);
+  textH.setAttribute('text-anchor','middle');
+  textH.textContent = `Breite ≈ π·r = ${breiteCm} cm (bei r = ${rReal} cm)`;
+  guides.appendChild(textH);
+
+  const lineV = document.createElementNS('http://www.w3.org/2000/svg','line');
+  lineV.setAttribute('x1', x2+20); lineV.setAttribute('y1', layout.yTop);
+  lineV.setAttribute('x2', x2+20); lineV.setAttribute('y2', layout.yBottom);
+  guides.appendChild(lineV);
+
+  const textV = document.createElementNS('http://www.w3.org/2000/svg','text');
+  textV.setAttribute('x', x2+30); textV.setAttribute('y', cy+5);
+  textV.textContent = `Höhe = r = ${rReal} cm`;
+  guides.appendChild(textV);
+
+  guides.style.opacity = 1;
+}
+
+function unlockFlaecheAufgaben(){
+  document.getElementById('aufgabenFlaeche').classList.remove('locked');
+  document.getElementById('s3').classList.add('active');
+  document.getElementById('aufgabenFlaeche').scrollIntoView({behavior:'smooth'});
+}
+
+buildSectors(8);
+</script>
+
+</body>
+</html>
